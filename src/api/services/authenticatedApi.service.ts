@@ -1,27 +1,12 @@
 import "server-only";
-import { headers } from "next/headers";
-import { getToken } from "next-auth/jwt";
+import { auth } from "@/auth";
 
 const API_BASE_URL = "https://ecommerce.routemisr.com/api";
 
 export async function getAuthenticatedApiToken(): Promise<string | null> {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) {
-    throw new Error("AUTH_SECRET is required to read the authenticated session.");
-  }
-
-  const requestHeaders = await headers();
-  const cookieHeader = requestHeaders.get("cookie") ?? "";
-  const secureCookie = /(?:^|;\s*)__Secure-authjs\.session-token(?:\.\d+)?=/.test(
-    cookieHeader,
-  );
-  const token = await getToken({
-    req: { headers: new Headers(requestHeaders) },
-    secret,
-    secureCookie,
-  });
-
-  return typeof token?.accessToken === "string" ? token.accessToken : null;
+  const session = await auth();
+  const accessToken = session?.user?.accessToken;
+  return typeof accessToken === "string" ? accessToken : null;
 }
 
 export async function fetchAuthenticatedApi(

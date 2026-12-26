@@ -5,6 +5,7 @@ declare module "next-auth" {
     user: {
       id?: string;
       phone?: string;
+      accessToken?: string;
     } & DefaultSession["user"];
   }
 }

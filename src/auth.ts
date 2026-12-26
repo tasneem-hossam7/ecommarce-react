@@ -71,12 +71,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     async session({ session, token }) {
       if (session.user) {
-        if (typeof token.sub === "string") {
-          session.user.id = token.sub;
-        }
-        if (typeof token.phone === "string") {
-          session.user.phone = token.phone;
-        }
+      if (typeof token.sub === "string") {
+        session.user.id = token.sub;
+      }
+      if (typeof token.phone === "string") {
+        session.user.phone = token.phone;
+      }
+      if (typeof token.accessToken === "string") {
+        session.user.accessToken = token.accessToken;
+      }
       }
       return session;
     },
