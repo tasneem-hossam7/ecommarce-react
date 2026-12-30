@@ -6,6 +6,13 @@ const API_BASE_URL = "https://ecommerce.routemisr.com/api";
 export async function getAuthenticatedApiToken(): Promise<string | null> {
   const session = await auth();
   const accessToken = session?.user?.accessToken;
+
+  console.info("[auth diagnostic] server token lookup", {
+    sessionExists: Boolean(session),
+    accessTokenPresent: accessToken !== undefined,
+    accessTokenType: typeof accessToken,
+  });
+
   return typeof accessToken === "string" ? accessToken : null;
 }
 

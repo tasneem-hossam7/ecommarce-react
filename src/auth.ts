@@ -31,6 +31,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         const data = await response.json();
 
+        const tokenFieldPresent =
+          data !== null &&
+          typeof data === "object" &&
+          "token" in data;
+
+        console.info("[auth diagnostic] login API", {
+          loginApiSucceeded: response.ok,
+          tokenFieldPresent,
+          accessTokenType: typeof data?.token,
+        });
+
         if (!response.ok || !data.token) return null;
 
         return {
@@ -54,6 +65,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
   callbacks: {
     async jwt({ token, user }) {
+      const incomingUserAccessToken = user
+        ? (user as typeof user & { accessToken?: string }).accessToken
+        : undefined;
+      const storedJwtAccessToken = token.accessToken;
+
+      console.info("[auth diagnostic] JWT callback", {
+        userProvided: Boolean(user),
+        incomingUserAccessTokenPresent:
+          incomingUserAccessToken !== undefined,
+        incomingUserAccessTokenType: typeof incomingUserAccessToken,
+        storedJwtAccessTokenPresent: storedJwtAccessToken !== undefined,
+        storedJwtAccessTokenType: typeof storedJwtAccessToken,
+      });
+
       if (user) {
         const authenticatedUser = user as typeof user & {
           accessToken?: string;
@@ -70,6 +95,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token;
     },
     async session({ session, token }) {
+      console.info("[auth diagnostic] session callback", {
+        tokenAccessTokenPresent: token.accessToken !== undefined,
+        tokenAccessTokenType: typeof token.accessToken,
+      });
+
       if (session.user) {
       if (typeof token.sub === "string") {
         session.user.id = token.sub;
